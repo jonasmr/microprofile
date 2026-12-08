@@ -12715,6 +12715,49 @@ const char g_MicroProfileHtmlLive_begin_2[] =
 "	}\n"
 "}\n"
 "\n"
+"function PresetWantedClearEntry(id)\n"
+"{\n"
+"	if(!PresetWanted)\n"
+"	{\n"
+"		return;\n"
+"	}\n"
+"	let idx = GetTimer(id);\n"
+"	if(idx == null || idx < 0)\n"
+"	{\n"
+"		return;\n"
+"	}\n"
+"	let ClearOne = function(i)\n"
+"	{\n"
+"		let t = TimerArray[i];\n"
+"		let Wanted = PresetWanted[t.idtype];\n"
+"		if(Wanted)\n"
+"		{\n"
+"			delete Wanted[GetFullName(t)];\n"
+"		}\n"
+"		t.presetreq = 0;\n"
+"	};\n"
+"	let t = TimerArray[idx];\n"
+"	if(t.idtype == TYPE_CATEGORY)\n"
+"	{\n"
+"		let ChildIndex = t.firstchild;\n"
+"		while(ChildIndex != -1)\n"
+"		{\n"
+"			ClearOne(ChildIndex);\n"
+"			ChildIndex = TimerArray[ChildIndex].sibling;\n"
+"		}\n"
+"	}\n"
+"	else\n"
+"	{\n"
+"		ClearOne(idx);\n"
+"	}\n"
+"}\n"
+"\n"
+"function UserToggleEntry(id)\n"
+"{\n"
+"	PresetWantedClearEntry(id);\n"
+"	WSSendMessage(\"c\" + id);\n"
+"}\n"
+"\n"
 "function PresetClearLocalEnabled()\n"
 "{\n"
 "	for(var i = 0; i < TimerArray.length; ++i)\n"
@@ -12751,6 +12794,10 @@ const char g_MicroProfileHtmlLive_begin_2[] =
 "	{\n"
 "		PresetWantedSet(NewSettings);\n"
 "		PresetApplyToAll();\n"
+"	}\n"
+"	else\n"
+"	{\n"
+"		PresetWanted = null;\n"
 "	}\n"
 "\n"
 "	if(Settings.FunctionsInstrumented && Apply)\n"
@@ -13351,7 +13398,11 @@ const char g_MicroProfileHtmlLive_begin_2[] =
 "		var s = A[i];\n"
 "		if(f)\n"
 "			s=f(s, i);\n"
-"		var l = context.measureText(s).width;\n"
+"		var l = conte";
+
+const size_t g_MicroProfileHtmlLive_begin_2_size = sizeof(g_MicroProfileHtmlLive_begin_2);
+const char g_MicroProfileHtmlLive_begin_3[] =
+"xt.measureText(s).width;\n"
 "		v = v < l ? l : v;\n"
 "	}\n"
 "	return v;\n"
@@ -13380,11 +13431,7 @@ const char g_MicroProfileHtmlLive_begin_2[] =
 "\n"
 "	var bgcolor = bMouseIn ? nBackColorOffset : nBackColors[M.cidx];\n"
 "	context.fillStyle = Selected?\'white\':bgcolor;\n"
-"	context.fillRect(M.x-2, M.y, M.w + 4, BoxHeight";
-
-const size_t g_MicroProfileHtmlLive_begin_2_size = sizeof(g_MicroProfileHtmlLive_begin_2);
-const char g_MicroProfileHtmlLive_begin_3[] =
-");\n"
+"	context.fillRect(M.x-2, M.y, M.w + 4, BoxHeight);\n"
 "	context.fillStyle = bgcolor;\n"
 "	context.fillRect(M.x, M.y, M.w, BoxHeight);\n"
 "	context.fillStyle = color;\n"
@@ -14123,6 +14170,7 @@ const char g_MicroProfileHtmlLive_begin_3[] =
 "			}\n"
 "			if(InsideClear)\n"
 "			{\n"
+"				PresetWanted = null;\n"
 "				WSSendMessage(\"x\");\n"
 "			}\n"
 "		}\n"
@@ -14130,7 +14178,7 @@ const char g_MicroProfileHtmlLive_begin_3[] =
 "	context.textAlign = \'left\';\n"
 "	if(Selection && MouseReleased && !MouseTaken)\n"
 "	{\n"
-"		WSSendMessage(\"c\" + Selection);\n"
+"		UserToggleEntry(Selection);\n"
 "	}\n"
 "	SizeInfo.h = Y-SizeInfo.y;\n"
 "	return SizeInfo;\n"
@@ -14652,7 +14700,11 @@ const char g_MicroProfileHtmlLive_begin_3[] =
 "	var FF = FunctionQueryArray;\n"
 "	var FilterArray = CreateFilter(FilterInput.value);\n"
 "	var context = CanvasDetailedView.getContext(\'2d\');\n"
-"	var nColorIndex = 0;\n"
+"	var nColorI";
+
+const size_t g_MicroProfileHtmlLive_begin_3_size = sizeof(g_MicroProfileHtmlLive_begin_3);
+const char g_MicroProfileHtmlLive_begin_4[] =
+"ndex = 0;\n"
 "	var SizeInfo = TimerMenuSize(); //broken, fix\n"
 "	SizeInfo.x = MenuItems[SubMenuFunctions].x;\n"
 "	SizeInfo.y = MenuItems[SubMenuFunctions].y;\n"
@@ -14681,11 +14733,7 @@ const char g_MicroProfileHtmlLive_begin_3[] =
 "	Y += 45;\n"
 "\n"
 "	let bMouseIn = MouseY >= Y && MouseY < Y + BoxHeight;\n"
-"	var ";
-
-const size_t g_MicroProfileHtmlLive_begin_3_size = sizeof(g_MicroProfileHtmlLive_begin_3);
-const char g_MicroProfileHtmlLive_begin_4[] =
-"bgcolor = bMouseIn ? nBackColorOffset : nBackColors[nColorIndex];\n"
+"	var bgcolor = bMouseIn ? nBackColorOffset : nBackColors[nColorIndex];\n"
 "	var TextY = Y+BoxHeight-FontAscent;\n"
 "	var YClear = Y;\n"
 "	var TextYClear = TextY;\n"
@@ -14962,7 +15010,7 @@ const char g_MicroProfileHtmlLive_begin_4[] =
 "	DrawMenuRecursive(0, -1);\n"
 "	if(Selection && MouseReleased)\n"
 "	{\n"
-"		WSSendMessage(\"c\" + Selection);\n"
+"		UserToggleEntry(Selection);\n"
 "	}\n"
 "	SizeInfo.h = Y - SizeInfo.y;\n"
 "	return SizeInfo;\n"
@@ -15054,7 +15102,7 @@ const char g_MicroProfileHtmlLive_begin_4[] =
 "	DrawMenuRecursive(0, -1);\n"
 "	if(Selection && MouseReleased)\n"
 "	{\n"
-"		WSSendMessage(\"c\" + Selection);\n"
+"		UserToggleEntry(Selection);\n"
 "	}\n"
 "	SizeInfo.h = Y - SizeInfo.y;\n"
 "	return SizeInfo;\n"
@@ -15358,6 +15406,7 @@ const char g_MicroProfileHtmlLive_begin_4[] =
 "	ModuleState = [];\n"
 "\n"
 "	ResetFrameData();\n"
+"	PresetWanted = null;\n"
 "	window.document.title = \"MP:\" + WSHost;\n"
 "\n"
 "	if(PresetToLoad && PresetToLoad != \"\")\n"
@@ -16042,7 +16091,11 @@ const char g_MicroProfileHtmlLive_begin_4[] =
 "					console.log(\"fail!\");\n"
 "					// debugger;\n"
 "				}\n"
-"				let idx = TI.ids.indexOf(id);\n"
+"				let idx = TI.";
+
+const size_t g_MicroProfileHtmlLive_begin_4_size = sizeof(g_MicroProfileHtmlLive_begin_4);
+const char g_MicroProfileHtmlLive_begin_5[] =
+"ids.indexOf(id);\n"
 "				if(-1 == idx)\n"
 "				{\n"
 "					TI.ids.push(id);\n"
@@ -16084,10 +16137,6 @@ const char g_MicroProfileHtmlLive_begin_4[] =
 "			let FD = FrameData.TimerMap[id];\n"
 "			if(!(F.x.t[id] || F.x.c[id]) && !groups[id])\n"
 "			{\n"
-"";
-
-const size_t g_MicroProfileHtmlLive_begin_4_size = sizeof(g_MicroProfileHtmlLive_begin_4);
-const char g_MicroProfileHtmlLive_begin_5[] =
 "				PushIntoArray(FD.Time,0.0);\n"
 "				PushIntoArray(FD.TimeExcl, 0.0);\n"
 "				PushIntoArray(FD.Count, 0);\n"

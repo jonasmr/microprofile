@@ -3499,6 +3499,49 @@ function PresetApplyToAll()
 	}
 }
 
+function PresetWantedClearEntry(id)
+{
+	if(!PresetWanted)
+	{
+		return;
+	}
+	let idx = GetTimer(id);
+	if(idx == null || idx < 0)
+	{
+		return;
+	}
+	let ClearOne = function(i)
+	{
+		let t = TimerArray[i];
+		let Wanted = PresetWanted[t.idtype];
+		if(Wanted)
+		{
+			delete Wanted[GetFullName(t)];
+		}
+		t.presetreq = 0;
+	};
+	let t = TimerArray[idx];
+	if(t.idtype == TYPE_CATEGORY)
+	{
+		let ChildIndex = t.firstchild;
+		while(ChildIndex != -1)
+		{
+			ClearOne(ChildIndex);
+			ChildIndex = TimerArray[ChildIndex].sibling;
+		}
+	}
+	else
+	{
+		ClearOne(idx);
+	}
+}
+
+function UserToggleEntry(id)
+{
+	PresetWantedClearEntry(id);
+	WSSendMessage("c" + id);
+}
+
 function PresetClearLocalEnabled()
 {
 	for(var i = 0; i < TimerArray.length; ++i)
@@ -3535,6 +3578,10 @@ function OnLoadPreset(NewSettings, Apply, RO, Name)
 	{
 		PresetWantedSet(NewSettings);
 		PresetApplyToAll();
+	}
+	else
+	{
+		PresetWanted = null;
 	}
 
 	if(Settings.FunctionsInstrumented && Apply)
@@ -4903,6 +4950,7 @@ function DrawMenuTimer()
 			}
 			if(InsideClear)
 			{
+				PresetWanted = null;
 				WSSendMessage("x");
 			}
 		}
@@ -4910,7 +4958,7 @@ function DrawMenuTimer()
 	context.textAlign = 'left';
 	if(Selection && MouseReleased && !MouseTaken)
 	{
-		WSSendMessage("c" + Selection);
+		UserToggleEntry(Selection);
 	}
 	SizeInfo.h = Y-SizeInfo.y;
 	return SizeInfo;
@@ -5738,7 +5786,7 @@ function DrawMenuGroup()
 	DrawMenuRecursive(0, -1);
 	if(Selection && MouseReleased)
 	{
-		WSSendMessage("c" + Selection);
+		UserToggleEntry(Selection);
 	}
 	SizeInfo.h = Y - SizeInfo.y;
 	return SizeInfo;
@@ -5830,7 +5878,7 @@ function DrawMenuCounters()
 	DrawMenuRecursive(0, -1);
 	if(Selection && MouseReleased)
 	{
-		WSSendMessage("c" + Selection);
+		UserToggleEntry(Selection);
 	}
 	SizeInfo.h = Y - SizeInfo.y;
 	return SizeInfo;
@@ -6134,6 +6182,7 @@ function WSOpen(event)
 	ModuleState = [];
 
 	ResetFrameData();
+	PresetWanted = null;
 	window.document.title = "MP:" + WSHost;
 
 	if(PresetToLoad && PresetToLoad != "")
